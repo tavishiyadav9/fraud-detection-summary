@@ -8,8 +8,8 @@ This page explains the project and its results. The code isn't included.
 
 | Model | Precision | Recall | F1 score |
 | --- | --- | --- | --- |
-| Decision tree | 0.95 | 0.89 | 0.92 |
-| XGBoost | 0.95 | 0.89 | 0.92 |
+| Decision tree | 0.90 | 0.89 | 0.89 |
+| XGBoost, tuned with random search | 0.95 | 0.88 | 0.91 |
 | **Decision tree with the new feature** | **1.00** | **0.98** | **0.99** |
 
 Recall is the share of fraud that the model catches. Precision is the share of its alarms that are right.
@@ -26,15 +26,16 @@ We used [PaySim](https://www.kaggle.com/datasets/ealaxi/paysim1), a public datas
 ## How it works
 
 1. **Explore.** We compared fraudulent and normal payments by type, amount, time and account balance.
-2. **Find a signal.** Fraud mostly happens when the amount equals the sender's whole balance, so the payment empties the account. We turned that into a new yes or no feature, which picks out about 97% of the fraud by itself.
-3. **Train.** We trained a decision tree and an XGBoost model on the original columns, then a decision tree with the new feature added.
+2. **Find a signal.** Fraud mostly happens when the amount equals the sender's whole balance, so the payment empties the account. We turned that into a new yes or no feature. By itself it picks out 8,034 of the 8,213 frauds and no normal payments.
+3. **Train.** We trained a decision tree and an XGBoost model on the original columns, then a small decision tree with the new feature added. 15% of the payments were kept aside for testing.
 4. **Compare.** We looked at precision, recall, F1 score and the count of missed frauds and false alarms.
 
 ## Design choices
 
 - **Recall first.** The goal was to catch as much fraud as possible while keeping false alarms low.
 - **Accuracy is not the headline.** Only 0.13% of the payments are fraud, so a model that flags nothing would still be more than 99.8% accurate.
-- **A better feature beat a bigger model.** XGBoost scored the same as a simple decision tree. The new feature made the difference.
+- **A better feature beat a bigger model.** XGBoost gave fewer false alarms than the first decision tree but caught no more fraud. The new feature made the difference.
+- **No gain from anomaly scores.** We also added a score from an Isolation Forest, which looks for unusual payments. The results stayed the same.
 
 ## Known limits
 
